@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Sura Kelebek</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    font-family:'Patrick Hand', Arial, sans-serif;
+    background:#f6d6de;
+    color:#3a2e2a;
+    transition:0.3s;
+    overflow-x:hidden;
+}
+
+header{
+    font-family:"Times New Roman", serif;
+    text-align:center;
+    font-size:32px;
+    padding:30px 20px 10px;
+}
+
+/* Tarih ve saat sağ üst */
+#tarih{
+    position:fixed;
+    top:15px;
+    right:20px;
+    text-align:right;
+    font-size:14px;
+    opacity:0.8;
+    line-height:1.2;
+}
+
+/* Dark mode buton */
+#darkBtn{
+    position:fixed;
+    top:15px;
+    left:20px;
+    padding:6px 10px;
+    font-size:12px;
+    border-radius:8px;
+    background:#c06c84;
+    color:white;
+    cursor:pointer;
+}
+#darkBtn:hover{
+    background:#d88c9a;
+    transform: scale(1.05);
+    transition:0.3s;
+}
+
+/* Container */
+.container{
+    max-width:750px;
+    margin:auto;
+    padding:20px;
+}
+
+/* Kart */
+.card{
+    background:white;
+    padding:20px;
+    margin:20px 0;
+    border-radius:20px; /* Daha yuvarlak köşeler */
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1); /* Shadow efekti */
+    transition: transform 0.3s;
+}
+.card:hover{
+    transform: translateY(-3px);
+}
+
+/* Input ve textarea */
+input, textarea{
+    width:100%;
+    padding:10px;
+    margin-top:8px;
+    border-radius:10px; /* Daha yuvarlak */
+    border:1px solid #ddd;
+    background:#f3b6c2; /* Pastel renk */
+}
+.dark input, .dark textarea{
+    background:#3a3a3a;
+    color:white;
+    border:1px solid #555;
+}
+
+/* Button */
+button{
+    margin-top:10px;
+    padding:8px 14px;
+    border:none;
+    border-radius:12px; /* Daha yuvarlak */
+    background:#d88c9a; /* Pastel renk */
+    color:white;
+    cursor:pointer;
+}
+button:hover{
+    background:#c06c84;
+    transform: scale(1.05);
+}
+
+/* Meta (tarih) */
+.meta{
+    font-size:13px;
+    opacity:0.7;
+    margin-top:8px;
+    position:relative;
+}
+
+/* Dark mode */
+.dark{
+    background:#1e1e1e;
+    color:white;
+}
+.dark .card{
+    background:#2c2c2c;
+}
+.dark button{
+    background:#c06c84;
+}
+.dark button:hover{
+    background:#d88c9a;
+}
+
+/* Kelebek */
+.butterfly{
+    position:fixed;
+    font-size:22px;
+    cursor:pointer;
+    animation:fly 10s linear forwards;
+}
+@keyframes fly{
+    0%{transform:translateY(100vh) rotate(0deg);}
+    25%{transform:translateY(75vh) rotate(15deg);}
+    50%{transform:translateY(50vh) rotate(-15deg);}
+    75%{transform:translateY(25vh) rotate(10deg);}
+    100%{transform:translateY(-10vh) rotate(0deg);}
+}
+
+/* Mobil uyumlu */
+@media (max-width:600px){
+    header{
+        font-size:26px;
+        padding:20px 10px 10px;
+    }
+    #darkBtn{
+        top:10px;
+        left:10px;
+        padding:5px 8px;
+        font-size:11px;
+    }
+    #tarih{
+        top:10px;
+        right:10px;
+        font-size:12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<button id="darkBtn" onclick="darkMode()">Dark Mode</button>
+
+<header>SURA KELEBEK</header>
+<div id="tarih"></div>
+
+<div class="container">
+
+<div class="card">
+<h3>Yeni Günlük Yazısı</h3>
+<input id="baslik" placeholder="Başlık">
+<textarea id="icerik" rows="4" placeholder="Bugün ne hissettin?"></textarea>
+<button onclick="postEkle()">Yayınla</button>
+</div>
+
+<div id="postlar"></div>
+
+</div>
+
+<script>
+/* Tarih + Saat */
+function tarihSaatGuncelle(){
+    let now = new Date();
+    document.getElementById("tarih").innerHTML = 
+        now.toLocaleDateString("tr-TR") + "<br>" + now.toLocaleTimeString("tr-TR");
+}
+setInterval(tarihSaatGuncelle, 1000);
+
+/* Dark mode */
+function darkMode(){
+    document.body.classList.toggle("dark");
+    localStorage.setItem("darkMode", document.body.classList.contains("dark"));
+}
+if(localStorage.getItem("darkMode")==="true"){
+    document.body.classList.add("dark");
+}
+
+/* Post ekleme */
+function postEkle(){
+    let baslik = document.getElementById("baslik").value.trim();
+    let icerik = document.getElementById("icerik").value.trim();
+
+    if(baslik!=="" && icerik!==""){
+
+        let div=document.createElement("div");
+        div.className="card";
+
+        let tarihMini = new Date().toLocaleDateString("tr-TR");
+
+        div.innerHTML=`
+        <div class="meta">📅 ${tarihMini}</div>
+        <h2>${baslik}</h2>
+        <p>${icerik}</p>
+        <div class="meta">${new Date().toLocaleTimeString("tr-TR")}</div>
+
+        <br>
+        <textarea placeholder="Yorum yaz..."></textarea>
+        <button onclick="yorumEkle(this)">Yorum Yap</button>
+        <div class="yorumlar"></div>
+
+        <br>
+        <button onclick="this.parentElement.remove(); kaydet();">Sil</button>
+        `;
+
+        document.getElementById("postlar").prepend(div);
+
+        document.getElementById("baslik").value="";
+        document.getElementById("icerik").value="";
+
+        kaydet();
+    }
+}
+
+/* Yorum ekleme */
+function yorumEkle(btn){
+    let textarea=btn.previousElementSibling;
+    let yorumAlani=btn.nextElementSibling;
+
+    if(textarea.value.trim()!==""){
+        let p=document.createElement("p");
+        p.innerHTML=textarea.value + " <button onclick='this.parentElement.remove(); kaydet();'>x</button>";
+        yorumAlani.appendChild(p);
+        textarea.value="";
+        kaydet();
+    }
+}
+
+/* Kaydetme */
+function kaydet(){
+    localStorage.setItem("suraBlogFinal", document.getElementById("postlar").innerHTML);
+}
+window.onload=function(){
+    if(localStorage.getItem("suraBlogFinal")){
+        document.getElementById("postlar").innerHTML= localStorage.getItem("suraBlogFinal");
+    }
+}
+
+/* Kelebek üretme */
+setInterval(function(){
+    let b = document.createElement("div");
+    b.className="butterfly";
+    b.style.left=Math.random()*100+"vw";
+    b.style.color = `hsl(${Math.random()*360}, 70%, 60%)`;
+    b.style.fontSize = (16 + Math.random()*12) + "px"; // farklı boyut
+    b.style.animationDuration = (8 + Math.random()*5) + "s"; // farklı hız
+    b.innerHTML="🦋";
+
+    b.onclick = function(){
+        this.remove();
+    }
+
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(),10000);
+},3000);
+</script>
+
+</body>
+</html>
+
